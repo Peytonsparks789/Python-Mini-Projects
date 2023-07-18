@@ -1,25 +1,36 @@
 import secrets
 import string
 
-# Necessary to check if packages are installed
-import os
-import subprocess
+import os        # Runs terminal commands as necessary
+import sys       # Used to exit program when necessary
+import platform  # Gets current operating system
 
 
-def check_and_install_pick():
+def initialize():
+    # Checks if script is compatible with operating system and grabs necessary Python libraries
+    print("Checking Python modules")
     try:
-        from pick import pick
-    except ImportError:
-        print("Pick package not found. Installing...")
-        if os.name == "nt":
-            subprocess.check_call(["python", "-m", "pip", "install", "pick"])
-        else:
-            subprocess.check_call(["pip3", "install", "pick"])
-        print("Pick package installed successfully.")
+        import pick
+        import curses
+        print("All necessary modules installed \n" + "OS compatible")
+    except ModuleNotFoundError:
+        os_name = platform.system()
+        match os_name:
+            case "Windows":
+                os.system('pip install pick')
+                os.system('pip install windows-curses')
+            case "Darwin":
+                os.system('pip install pick')
+                os.system('pip install curses')
+            case "Linux":
+                os.system('pip install pick')
+                os.system('sudo apt-get install libncurses5-dev libncursesw5-dev')
+            case _:
+                sys.exit("Error: unsupported operating system")
 
 
 def main():
-    check_and_install_pick()
+    initialize()
 
     from pick import pick
 
