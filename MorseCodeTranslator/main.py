@@ -14,19 +14,20 @@ def translate_to_english(dictionary):
 
 
 def translate_to_morse(dictionary):
-    coded_message, lst = [], []
+    coded_message = []
     message = input("Please input your message in English ")
 
     for x in message:
-        lst.append(x)
-    for x in lst:
-        for key, value in dictionary.items():
-            if x == key:
-                coded_message.append(value)
-            elif x == "":
-                break
+        if x == " ":
+            coded_message.append("/")
+        else:
+            for key, value in dictionary.items():
+                if x.upper() == key:
+                    coded_message.append(value)
+                    coded_message.append(" ")
+                    break
 
-    print(" ".join(coded_message))
+    print("".join(coded_message))
 
 
 if __name__ == '__main__':
