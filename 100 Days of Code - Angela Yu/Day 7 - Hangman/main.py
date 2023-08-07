@@ -20,6 +20,17 @@ def gui(stage, gui_word, guess_bank):
     print('\n')
 
 
+def play_again():
+    while True:
+        user_input = input("Do you want to play again? (y/n): ").lower()
+        if user_input == 'y':
+            return True
+        elif user_input == 'n':
+            return False
+        else:
+            print("\033[91mInvalid input. Please enter 'y' or 'n'.\033[0m")
+
+
 def generate_word():
     # Get list of words to choose from
     nltk.download('brown')
@@ -60,7 +71,12 @@ def validate_input(word, guess, gui_word, stage, guess_bank):
         if stage == 6:
             gui(stage, gui_word, guess_bank)
             print(f"\033[91mYou lose... the word was '{''.join(word)}'\033[0m")
-            exit()
+            if play_again():
+                # Clear the screen before starting a new game
+                os.system('cls' if os.name == 'nt' else 'clear')
+                main()
+            else:
+                exit()
     else:
         # Append letter to all necessary places in gui_word
         for i in range(len(word)):
@@ -89,6 +105,12 @@ def main():
             guess_bank.append(guess)
             gui_word, stage = validate_input(word, guess, gui_word, stage, guess_bank)
             gui(stage, gui_word, guess_bank)
+    if play_again():
+        # Clear the screen before starting a new game
+        os.system('cls' if os.name == 'nt' else 'clear')
+        main()
+    else:
+        exit()
 
 
 if __name__ == "__main__":
