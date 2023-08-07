@@ -1,6 +1,7 @@
 import random
 import nltk
 import os
+import string
 from hangman_art import hangman_art, logo
 
 
@@ -35,7 +36,8 @@ def generate_word():
     # Get list of words to choose from
     nltk.download('brown')
     from nltk.corpus import brown
-    dictionary = [word.lower() for word in brown.words() if len(word) >= 5]
+    dictionary = [word.lower() for word in brown.words() if
+                  len(word) >= 5 and all(c not in string.punctuation for c in word)]
 
     # Get random word
     word = list(random.choice(dictionary))
