@@ -1,8 +1,7 @@
-import random
 import string
 
 
-def encodeDecode(msg, shft, operator):
+def encode_decode(msg, shft, operator):
     msg = list(msg)
     encoded_msg = []
     letters = list(string.ascii_lowercase)
@@ -56,9 +55,9 @@ if __name__ == "__main__":
 
         match job_type:
             case 'encode':
-                coded_message = encodeDecode(message, shift, '+')
+                coded_message = encode_decode(message, shift, '+')
             case _:
-                coded_message = encodeDecode(message, shift, '-')
+                coded_message = encode_decode(message, shift, '-')
 
         print(f"Your message is: {coded_message}")
 
@@ -71,4 +70,3 @@ if __name__ == "__main__":
                 exit()
             else:
                 break
-
