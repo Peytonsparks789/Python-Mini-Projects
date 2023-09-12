@@ -1,0 +1,128 @@
+import secrets
+
+
+def blackjack():
+
+    def shuffle():
+        """
+        Takes a dictionary containing all cards in a deck of cards, and shuffles them
+        :return: shuffled_deck is returned which contains a list of nested lists that represent each card in a deck of cards
+        """
+        start_deck, shuffled_deck = {
+            "Spades": {"Ace": [1, 11], "Two": 2, "Three": 3, "Four": 4, "Five": 5, "Six": 6, "Seven": 7, "Eight": 8,
+                       "Nine": 9, "Ten": 10, "Jack": 10, "Queen": 10, "King": 10},
+            "Hearts": {"Ace": [1, 11], "Two": 2, "Three": 3, "Four": 4, "Five": 5, "Six": 6, "Seven": 7, "Eight": 8,
+                       "Nine": 9, "Ten": 10, "Jack": 10, "Queen": 10, "King": 10},
+            "Diamonds": {"Ace": [1, 11], "Two": 2, "Three": 3, "Four": 4, "Five": 5, "Six": 6, "Seven": 7, "Eight": 8,
+                         "Nine": 9, "Ten": 10, "Jack": 10, "Queen": 10, "King": 10},
+            "Clubs": {"Ace": [1, 11], "Two": 2, "Three": 3, "Four": 4, "Five": 5, "Six": 6, "Seven": 7, "Eight": 8,
+                      "Nine": 9, "Ten": 10, "Jack": 10, "Queen": 10, "King": 10}
+        }, []
+        while len(start_deck) > 0:
+            random_suit = secrets.choice(list(start_deck.keys()))
+            random_card = secrets.choice(list(start_deck[random_suit].keys()))
+
+            shuffled_deck.append([random_suit, random_card, start_deck[random_suit][random_card]])
+
+            del start_deck[random_suit][random_card]
+            if len(start_deck[random_suit]) == 0:
+                del start_deck[random_suit]
+
+        return shuffled_deck
+
+    def remove_card(deck):
+        """
+        Removes the top card from the deck
+        :param deck: List containing deck of cards to be altered
+        :return: Deck of cards with top card removed
+        """
+        deck.remove(deck[0])
+        return deck
+
+    def draw(deck, total, hand):
+        """
+        Draws cards from the deck, puts them in the provided hand, then removes the card from the deck list
+        :param deck: List containing deck of cards to be altered
+        :param total: Total number of times that a card should be drawn
+        :param hand: List containing a players hand that needs to be altered
+        :return: Hand with newly drawn cards and deck with same cards removed
+        """
+        for i in range(0, total, 1):
+            hand.append(deck[0])
+            remove_card(deck)
+        return hand, deck
+
+    def calculate(hand):
+        total, separate_aces = 0, []
+
+        # Calculate total of all values besides aces
+        for card in hand:
+            # Separate aces to calculate later
+            if card[1] == "Ace":
+                separate_aces.append(card)
+            else:
+                total += card[2]
+
+        # Calculate optimal value of aces
+        for ace in separate_aces:
+            if total + ace[2][1] <= 21:
+                total += ace[2][1]
+            else:
+                total += ace[2][0]
+
+        return total
+
+    def get_values(prompt, typing):
+        while True:
+            try:
+                match typing:
+                    case "move":
+                        value = input(prompt)
+                        if value.isalpha() and (value.lower() == "hit" or value.lower() == "stay"):
+                            return value.lower()
+                        else:
+                            print("Error: Input not valid. Value must be 'Hit' or 'Stay'")
+                    case _:
+                        value = input(prompt)
+                        return value
+            except ValueError:
+                print("Error: value not a proper input. Please try again")
+
+    def game_over(winner):
+        if winner:
+            print("Game over, you win!")
+        else:
+            print("Game over, you lose")
+
+        close_game = get_values("Would you like to play again? ", "end")
+        if close_game == "y":
+            blackjack()
+        else:
+            exit()
+
+        """
+            RESET UI AFTER
+        """
+
+
+    player = []
+    deck = shuffle()
+    player, deck = draw(deck, 2, player)
+    total = calculate(player)
+    print(player, total)
+
+    while True:
+        user_action = get_values("Hit or Stay", "move")
+        match user_action:
+            case "hit":
+                player, deck = draw(deck, 1, player)
+                total = calculate(player)
+                if total > 21:
+                    game_over(False)
+                print(player, total)
+            case "stay":
+                break
+
+
+if __name__ == "__main__":
+    blackjack()
