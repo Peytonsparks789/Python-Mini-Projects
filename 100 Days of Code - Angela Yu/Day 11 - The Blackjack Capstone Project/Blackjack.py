@@ -204,7 +204,6 @@ def blackjack():
                 render_cards(player, False, False)
                 break
     if calculate(player) < calculate(dealer) <= 21:
-        print(calculate(player), calculate(dealer))
         game_over(False)
     elif calculate(player) == calculate(dealer):
         game_over("tie")
