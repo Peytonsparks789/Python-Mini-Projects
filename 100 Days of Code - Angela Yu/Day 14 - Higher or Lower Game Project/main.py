@@ -39,14 +39,16 @@ def main():
     def create_menu(acc1, acc2, results, get_input):
         os.system('cls' if os.name == 'nt' else 'clear')
         print(f"{logo}"
-              f"{results}\n"
               f"Compare: {acc1['name']}, a {acc1['description']} from {acc1['country']}"
               f"{vs}"
-              f"Against: {acc2['name']}, a {acc2['description']} from {acc2['country']}")
+              f"Against: {acc2['name']}, a {acc2['description']} from {acc2['country']}\n"
+              f"{results}")
 
         if get_input != "noinput":
             guess = get_values("Who has more followers? ", "guess")
             return guess
+        else:
+            game_over()
 
     def check_user(guess, acc1, acc2, tot_points):
         if guess == "A":
@@ -63,16 +65,18 @@ def main():
                 return tot_points, f"Incorrect, {acc1['name']} has more followers! Points: {tot_points}", "end"
 
     points, result = 0, ""
+    account1 = get_account(DATA)
+
     while True:
-        account1 = get_account(DATA)
         account2 = get_account(DATA)
-        print(account1, account2)
+
         user_guess = create_menu(account1, account2, result, "input")
 
         points, result, breaker = check_user(user_guess, account1, account2, points)
-        if breaker == "end":
+        if breaker == "end" or len(DATA) == 0:
             create_menu(account1, account2, result, "noinput")
-            game_over()
+        if account2["follower_count"] > account1["follower_count"]:
+            account1 = account2
 
 
 if __name__ == "__main__":
