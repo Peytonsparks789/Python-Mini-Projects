@@ -1,67 +1,76 @@
-"""
-TODO
-  1. Create 3d array of each character
-  2. Search left to right, top to bottom for isdigit
-  3. If digit, check surrounding array values for char
-  4. If char, look for following digits to get whole number
-  5. Move past whole number, continue
-"""
-# import numpy as np
+class Parser:
+    def __init__(self):
+        self._array = []
+        self._total = 0
+        self._file = 'input.txt'
 
-ARRAY = []
+    @property
+    def total(self):
+        return self._total
 
+    def get_array(self):
+        with open(self._file, 'r') as f:
+            for line in f:
+                row = [char for char in line.strip()]
+                self._array.append(row)
 
-def get_array():
-    with open('sample.txt', 'r') as file:
-        for line in file:
-            array_row = []
-            line = line.strip()
-            for char in line:
-                array_row.append(char)
-            ARRAY.append(array_row)
+    def find_num_end(self, row_num, pos):
+        row = self._array[row_num]
+        for i in range(pos + 1, len(row)):
+            if not row[i].isdigit():
+                return i - 1
+        return len(row) - 1
 
+    @staticmethod
+    def get_num(row_data, pos, end_pos):
+        num_str = ''.join(row_data[pos:end_pos + 1])
+        return int(num_str)
 
-def find_num_end(arr_row, pos):
-    while True:
-        pos += 1
-        if pos < len(ARRAY[arr_row]) and ARRAY[arr_row][pos].isdigit():
-            continue
-        else:
-            return pos - 1
+    def check_current_row(self, row_num, pos, end_pos):
+        row = self._array[row_num]
+        if pos > 0 and row[pos - 1] != '.':
+            return True
+        if end_pos + 1 < len(row) and row[end_pos + 1] != '.':
+            return True
+        return False
 
+    def check_lower_row(self, row_num, pos, end_pos):
+        if row_num + 1 < len(self._array):  # Ensure the lower row exists
+            for i in range(max(0, pos - 1), min(end_pos + 2, len(self._array[row_num + 1]))):
+                if self._array[row_num + 1][i] != '.' and not self._array[row_num + 1][i].isdigit():
+                    return True
+        return False
 
-def parse_array():
-    arr_row = 0
-    for row in ARRAY:
-        pos = 0
-        for char in row:
-            if arr_row == 0:
-                if char.isdigit():
-                    end_pos = find_num_end(arr_row, pos)
-                    if row[pos - 1] > 0 \
-                        and row[pos - 1] != '.' \
-                        and not row[pos - 1].isdigit():
-                        valid = True
-                    if row[end_pos + 1] < len(ARRAY[row]) \
-                        and row[end_pos + 1] != '.' \
-                        valid = True
-                    """if arr_row != 0:
-                        if (end_pos + 1) < len(ARRAY[arr_row]) \
-                                and row[end_pos + 1] != '.':
-                            print('right')
-                            print(char)
-                        if not row[pos - 1].isdigit() \
-                                and row[pos - 1] != '.':
-                            print('left')
-                    elif arr_row < len(ARRAY):
-    
-                    else:
-                    """
-            else: break
-            pos += 1
-        arr_row += 1
+    def check_upper_row(self, row_num, pos, end_pos):
+        if row_num - 1 >= 0:  # Ensure the upper row exists
+            for i in range(max(0, pos - 1), min(end_pos + 2, len(self._array[row_num - 1]))):
+                if self._array[row_num - 1][i] != '.' and not self._array[row_num - 1][i].isdigit():
+                    return True
+        return False
+
+    def parse_array(self, row_num, pos, end_pos):
+        row_data = self._array[row_num]
+        if (self.check_current_row(row_num, pos, end_pos) or
+                self.check_lower_row(row_num, pos, end_pos) or
+                self.check_upper_row(row_num, pos, end_pos)):
+            self._total += self.get_num(row_data, pos, end_pos)
+
+    def read_row(self):
+        for row_num, row_data in enumerate(self._array):  # Scan over each row in the array
+            pos = 0
+            while pos < len(row_data):  # Scan over each character in the row
+                if row_data[pos].isdigit():
+                    end_pos = self.find_num_end(row_num, pos)
+                    self.parse_array(row_num, pos, end_pos)
+                    pos = end_pos + 1
+                else:
+                    pos += 1
 
 
 if __name__ == '__main__':
-    get_array()
-    parse_array()
+    parser = Parser()
+    parser.get_array()
+    parser.read_row()
+    print(parser.total)
+
+#  517021
