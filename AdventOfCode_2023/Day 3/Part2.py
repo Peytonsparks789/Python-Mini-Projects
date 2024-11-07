@@ -124,4 +124,4 @@ if __name__ == '__main__':
     parser.read_row()
     print(parser.total)
 
-#  517021
+#  81296995
